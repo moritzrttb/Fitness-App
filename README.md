@@ -5,7 +5,7 @@
 
 ## Kostenlos veröffentlichen mit GitHub Pages
 1. Auf https://github.com einloggen und ein neues **Public** Repository erstellen, z. B. `liftlog`.
-2. Alle vier Dateien aus diesem Ordner (`index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`) in das Repository hochladen.
+2. Alle Dateien aus diesem Ordner (`index.html`, `manifest.webmanifest`, `sw.js`, `icon.svg`, `icon-512.png`) in das Repository hochladen.
 3. Im Repository: **Settings → Pages**.
 4. Bei **Build and deployment** `Deploy from a branch` wählen, Branch `main`, Ordner `/ (root)`, dann **Save**.
 5. Nach der Veröffentlichung ist die App unter `https://DEIN-BENUTZERNAME.github.io/liftlog/` erreichbar. Diesen Link kannst du teilen.
