@@ -1,0 +1,17 @@
+{
+  "name": "Liftlog – Trainingstagebuch",
+  "short_name": "Liftlog",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#101216",
+  "theme_color": "#101216",
+  "description": "Dein persönliches Trainingstagebuch",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
