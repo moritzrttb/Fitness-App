@@ -1,5 +1,5 @@
 // Liftlog Service Worker – Network-first: online immer die neueste Version, offline aus dem Speicher.
-const CACHE='liftlog-v3-cache';
+const CACHE='liftlog-v5-cache';
 const FILES=['./','./index.html','./manifest.webmanifest','./icon.svg','./icon-512.png'];
 
 self.addEventListener('install',e=>{

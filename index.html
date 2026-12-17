@@ -7,8 +7,8 @@
   <meta name="description" content="Dein persönliches Trainingstagebuch.">
   <title>Liftlog – Trainingstagebuch</title>
   <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icon.svg" type="image/svg+xml">
-  <link rel="apple-touch-icon" href="icon-512.png">
+  <link rel="icon" href="icon.svg?v=2" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icon-512.png?v=2">
   <style>
     :root{color-scheme:dark;--bg:#101216;--panel:#191d24;--panel2:#202630;--line:#2b323d;--text:#f4f6f8;--muted:#9ba6b5;--accent:#e5383b;--accent2:#ff6b6e;--danger:#ffb020;--radius:18px}
     *{box-sizing:border-box} html{background:var(--bg);scroll-behavior:smooth} body{margin:0;background:var(--bg);color:var(--text);font:15px/1.45 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding-bottom:calc(88px + env(safe-area-inset-bottom))}
@@ -37,7 +37,7 @@
     .pill{font-size:11px;color:var(--accent2);background:#3a1a1c;padding:5px 8px;border-radius:99px}
     .empty{padding:25px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
     .bottom-nav{position:fixed;bottom:0;left:0;right:0;background:rgba(16,18,22,.94);backdrop-filter:blur(16px);border-top:1px solid var(--line);padding:9px 8px calc(9px + env(safe-area-inset-bottom));display:flex;justify-content:center;z-index:5}
-    .nav-inner{width:min(620px,100%);display:grid;grid-template-columns:repeat(3,1fr);gap:5px}
+    .nav-inner{width:min(620px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
     .nav-btn{background:transparent;border:0;color:var(--muted);padding:8px 4px;border-radius:12px;font-size:11px;display:grid;gap:3px;justify-items:center}
     .nav-btn .ico{font-size:19px}.nav-btn.active{color:var(--accent2);background:#2e1719}
     .modal-backdrop{position:fixed;inset:0;background:#000a;z-index:10;display:flex;align-items:flex-end;justify-content:center}
@@ -50,13 +50,21 @@
     .setline{display:grid;grid-template-columns:.7fr 1fr 1fr auto;gap:7px;align-items:center;margin:8px 0}
     .setline input{padding:10px 7px;text-align:center}.setline button{padding:8px}
     .exercise-detail{background:var(--panel2);border-radius:14px;padding:13px;margin:12px 0}
-    .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:99px;font-weight:750;z-index:20;box-shadow:0 8px 30px #0006}
+    .toast{position:fixed;bottom:95px;left:50%;transform:translateX(-50%);background:var(--accent);color:#fff;padding:10px 16px;border-radius:99px;font-weight:750;z-index:20;box-shadow:0 8px 30px #0006;white-space:nowrap}
     .chart-wrap{height:190px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:12px}
     canvas{width:100%;height:100%}
     .record{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line)}
     .record:last-child{border:0}
     .hint{font-size:12px;color:var(--muted);line-height:1.5;margin-top:12px}
     @media(min-width:600px){.modal-backdrop{align-items:center;padding:20px}.modal{border-radius:24px;max-height:85dvh}}
+      .slot{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:13px}
+    .slot-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+    .group-label{font-size:11px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);margin-bottom:2px}
+    .pill.prio{color:#fff;background:var(--accent)}
+    .row-actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
+    .alt-list{display:grid;gap:7px}
+    .alt-btn{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;text-align:left;background:var(--panel2);border:1px solid var(--line);color:var(--text);border-radius:12px;padding:11px 12px}
+    .stepper{display:flex;align-items:center;gap:10px}.stepper button{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);font-size:17px}
   </style>
 </head>
 <body>
@@ -73,18 +81,23 @@
         <div class="stat"><div class="label">Trainings gesamt</div><div class="num" id="statSessions">0</div></div>
         <div class="stat"><div class="label">Übungen gespeichert</div><div class="num" id="statExercises">0</div></div>
       </div>
-      <div class="section-head"><h2>Dein Training</h2><button class="btn smallbtn" onclick="openWorkout()">＋ Starten</button></div>
+      <div class="section-head"><div><h2>Nächstes Training</h2><div class="muted small">Vorschlag aus deinem Plan</div></div><button class="btn smallbtn" onclick="openWorkout()">＋ Starten</button></div>
       <div id="homeExercises" class="workout-list"></div>
       <div class="section-head"><h2>Zuletzt trainiert</h2></div>
       <div id="recentSession"></div>
     </section>
 
     <section class="page" id="page-train">
-      <div class="hero"><h1>Training</h1><p>Wähle deine Übungen und dokumentiere deine Sätze.</p></div>
+      <div class="hero"><h1>Training</h1><p>Deine Übungen und alle gespeicherten Einheiten.</p></div>
       <div class="section-head"><h2>Meine Übungen</h2><button class="btn smallbtn" onclick="openExercise()">＋ Übung</button></div>
       <div id="exerciseLibrary" class="exercise-list"></div>
       <div class="section-head"><h2>Trainingseinheiten</h2><button class="btn secondary smallbtn" onclick="openWorkout()">Training starten</button></div>
       <div id="sessionList" class="history-list"></div>
+    </section>
+
+    <section class="page" id="page-plan">
+      <div class="hero"><h1>Plan</h1><p>Lege fest, wie viele Übungen pro Muskelgruppe in jedes Ganzkörper-Training kommen. Die App wechselt die Übungen automatisch durch.</p></div>
+      <div id="planContent"></div>
     </section>
 
     <section class="page" id="page-progress">
@@ -98,96 +111,232 @@
 <nav class="bottom-nav"><div class="nav-inner">
   <button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="ico">⌂</span>Übersicht</button>
   <button class="nav-btn" data-page="train" onclick="showPage('train')"><span class="ico">＋</span>Training</button>
+  <button class="nav-btn" data-page="plan" onclick="showPage('plan')"><span class="ico">☰</span>Plan</button>
   <button class="nav-btn" data-page="progress" onclick="showPage('progress')"><span class="ico">↗</span>Fortschritt</button>
 </div></nav>
 
 <div id="modalRoot"></div><div id="toast" class="toast hidden"></div>
+<input type="file" id="importFile" accept="application/json,.json" class="hidden" onchange="importData(this)">
 
 <script>
 const KEY='liftlog-v1-data';
-const defaultData={exercises:[
-  {id:'bench',name:'Bankdrücken',muscle:'Brust'},
-  {id:'row',name:'Rudern',muscle:'Rücken'},
-  {id:'squat',name:'Kniebeugen',muscle:'Beine'},
-  {id:'ohp',name:'Schulterdrücken',muscle:'Schultern'}
-],sessions:[]};
-let data=loadData(), activeWorkout=[];
-function loadData(){try{return JSON.parse(localStorage.getItem(KEY))||structuredClone(defaultData)}catch(e){return structuredClone(defaultData)}}
+const GROUPS=['Brust','Rücken','Beine','Schultern','Arme','Core'];
+const DEFAULT_PLAN={'Brust':1,'Rücken':1,'Beine':1,'Schultern':1,'Arme':0,'Core':1};
+const BASE_EXERCISES=[
+  {id:'bench',name:'Bankdrücken',muscle:'Brust',type:'weight'},
+  {id:'row',name:'Rudern',muscle:'Rücken',type:'weight'},
+  {id:'squat',name:'Kniebeugen',muscle:'Beine',type:'weight'},
+  {id:'ohp',name:'Schulterdrücken',muscle:'Schultern',type:'weight'}
+];
+const EXTRA_EXERCISES=[
+  {id:'pullup',name:'Klimmzüge',muscle:'Rücken',type:'bodyweight'},
+  {id:'latpull',name:'Latzug',muscle:'Rücken',type:'weight'},
+  {id:'dips',name:'Dips',muscle:'Brust',type:'bodyweight'},
+  {id:'pushup',name:'Liegestütze',muscle:'Brust',type:'bodyweight'},
+  {id:'lunge',name:'Ausfallschritte',muscle:'Beine',type:'weight'},
+  {id:'legraise',name:'Hanging Leg Raises',muscle:'Core',type:'bodyweight'}
+];
+function freshData(){return {version:2,exercises:[...BASE_EXERCISES,...EXTRA_EXERCISES].map(e=>({...e})),sessions:[],plan:{...DEFAULT_PLAN}}}
+
+/* ---------- Daten laden + sicher auf Version 2 umstellen ---------- */
+function migrate(d){
+  if(!d||!Array.isArray(d.exercises))return freshData();
+  if(!Array.isArray(d.sessions))d.sessions=[];
+  d.exercises.forEach(e=>{if(!e.type)e.type='weight'});
+  if(!d.version||d.version<2){
+    const names=new Set(d.exercises.map(e=>String(e.name).toLowerCase()));
+    EXTRA_EXERCISES.forEach(x=>{if(!names.has(x.name.toLowerCase())&&!d.exercises.some(e=>e.id===x.id))d.exercises.push({...x})});
+    d.version=2;
+  }
+  if(!d.plan||typeof d.plan!=='object')d.plan={...DEFAULT_PLAN};
+  return d;
+}
+function loadData(){
+  const raw=localStorage.getItem(KEY);
+  if(!raw)return freshData();
+  try{
+    const parsed=JSON.parse(raw);
+    if(!parsed.version&&!localStorage.getItem(KEY+'-backup-v1'))localStorage.setItem(KEY+'-backup-v1',raw); // Sicherheitskopie vor dem Umbau
+    return migrate(parsed);
+  }catch(e){return freshData()}
+}
+let data=loadData();
+try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}
+let activeWorkout=[],mode='draft',workoutInputs={},workoutDate=null;
+
 function save(){localStorage.setItem(KEY,JSON.stringify(data));renderAll()}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmtDate(s){return new Date(s+'T12:00:00').toLocaleDateString('de-DE',{day:'2-digit',month:'short',year:'numeric'})}
-function today(){return new Date().toISOString().slice(0,10)}
+function today(){const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10)}
+function ex(id){return data.exercises.find(e=>e.id===id)}
+function exName(id){return ex(id)?.name||'Gelöschte Übung'}
+function isBW(e){return !!e&&e.type==='bodyweight'}
+function groupOf(e){return (e&&e.muscle&&String(e.muscle).trim())||'Sonstiges'}
+function allGroups(){const s=[...GROUPS];data.exercises.forEach(e=>{const g=groupOf(e);if(!s.includes(g))s.push(g)});return s}
+function fmtSet(e,s){const w=Number(s.weight)||0;if(isBW(e))return w>0?`+${w} kg × ${s.reps}`:`${s.reps} Wdh.`;return `${w} kg × ${s.reps}`}
 function lastEntry(id){for(let i=data.sessions.length-1;i>=0;i--){let x=data.sessions[i].items.find(y=>y.exerciseId===id);if(x)return {session:data.sessions[i],item:x}}return null}
-function bestSet(item){if(!item||!item.sets.length)return null;return item.sets.reduce((a,b)=>Number(b.weight)>Number(a.weight)?b:a,item.sets[0])}
-function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='progress')renderProgress()}
+function lastIndex(id){for(let i=data.sessions.length-1;i>=0;i--){if(data.sessions[i].items.some(y=>y.exerciseId===id))return i}return -1}
+function bestSet(item){if(!item||!item.sets.length)return null;return item.sets.reduce((a,b)=>{const aw=Number(a.weight)||0,bw=Number(b.weight)||0;return (bw>aw||(bw===aw&&Number(b.reps)>Number(a.reps)))?b:a},item.sets[0])}
+
+/* ---------- Rotation & Prio ----------
+   Pro Muskelgruppe: die Übung, die am längsten nicht gemacht wurde, kommt zuerst.
+   „Prio“: Übung kam in den letzten N Trainings dieser Gruppe nicht vor (N = Anzahl Übungen der Gruppe). */
+function groupInfo(g){
+  const list=data.exercises.filter(e=>groupOf(e)===g),ids=new Set(list.map(e=>e.id)),recent=new Set();
+  let counted=0;
+  for(let i=data.sessions.length-1;i>=0&&counted<list.length;i--){
+    const hits=data.sessions[i].items.filter(it=>ids.has(it.exerciseId));
+    if(hits.length){counted++;hits.forEach(it=>recent.add(it.exerciseId))}
+  }
+  return list.map((e,pos)=>({e,pos,last:lastIndex(e.id),prio:counted>0&&list.length>1&&!recent.has(e.id)}))
+             .sort((a,b)=>a.last-b.last||a.pos-b.pos);
+}
+function isPrio(id){const e=ex(id);if(!e)return false;return !!groupInfo(groupOf(e)).find(r=>r.e.id===id)?.prio}
+function suggestion(){
+  const out=[];
+  allGroups().forEach(g=>{const n=Number(data.plan[g])||0;if(!n)return;groupInfo(g).slice(0,n).forEach(r=>out.push({group:g,id:r.e.id,prio:r.prio}))});
+  return out;
+}
+const prioPill=p=>p?' <span class="pill prio">Prio</span>':'';
+
+/* ---------- Ansichten ---------- */
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-'+p));document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='progress')renderProgress();window.scrollTo(0,0)}
 function renderAll(){
  document.getElementById('todayLabel').textContent=new Date().toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'short'});
  document.getElementById('statSessions').textContent=data.sessions.length;
  document.getElementById('statExercises').textContent=data.exercises.length;
- const home=document.getElementById('homeExercises');
- home.innerHTML=data.exercises.length?data.exercises.map(e=>{let l=lastEntry(e.id),b=l&&bestSet(l.item);return `<div class="exercise-row"><div><h3>${esc(e.name)}</h3><div class="sub">${esc(e.muscle||'')}</div></div><div class="right">${b?`<div class="weight">${b.weight} kg × ${b.reps}</div><div class="sub">Zuletzt · ${fmtDate(l.session.date)}</div>`:'<span class="muted small">Noch keine Daten</span>'}</div></div>`}).join(''):'<div class="empty">Noch keine Übungen vorhanden.</div>';
- const lib=document.getElementById('exerciseLibrary');
- lib.innerHTML=data.exercises.length?data.exercises.map(e=>{let l=lastEntry(e.id),b=l&&bestSet(l.item);return `<div class="exercise-row"><div><h3>${esc(e.name)}</h3><div class="sub">${esc(e.muscle||'')}${b?' · zuletzt '+b.weight+' kg × '+b.reps:''}</div></div><button class="btn secondary smallbtn" onclick="editExercise('${e.id}')">Bearbeiten</button></div>`}).join(''):'<div class="empty">Lege deine erste Übung an.</div>';
- const sessions=document.getElementById('sessionList');
- sessions.innerHTML=data.sessions.slice().reverse().map(s=>`<div class="card"><div class="record"><strong>${fmtDate(s.date)}</strong><span class="muted small">${s.items.length} Übungen</span></div>${s.items.map(i=>`<div class="record"><span>${esc(exName(i.exerciseId))}</span><strong>${i.sets.map(x=>`${x.weight}×${x.reps}`).join(' · ')}</strong></div>`).join('')}</div>`).join('')||'<div class="empty">Noch keine Trainingseinheiten gespeichert.</div>';
- let recent=data.sessions[data.sessions.length-1];
+ const sug=suggestion();
+ document.getElementById('homeExercises').innerHTML=sug.length?sug.map(s=>{const e=ex(s.id),l=lastEntry(s.id),b=l&&bestSet(l.item);return `<div class="exercise-row"><div><div class="group-label">${esc(s.group)}</div><h3>${esc(e.name)}${prioPill(s.prio)}</h3></div><div class="right">${b?`<div class="weight">${fmtSet(e,b)}</div><div class="sub">Zuletzt · ${fmtDate(l.session.date)}</div>`:'<span class="muted small">Noch nie gemacht</span>'}</div></div>`}).join(''):'<div class="empty">Noch kein Plan aktiv. Lege im Tab „Plan“ fest, welche Muskelgruppen du trainierst.</div>';
+ document.getElementById('exerciseLibrary').innerHTML=data.exercises.length?allGroups().map(g=>{const rows=groupInfo(g);if(!rows.length)return '';return `<div class="group-label" style="margin:8px 2px 0">${esc(g)}</div>`+rows.map(r=>{const e=r.e,l=lastEntry(e.id),b=l&&bestSet(l.item);return `<div class="exercise-row"><div><h3>${esc(e.name)}${prioPill(r.prio)}</h3><div class="sub">${isBW(e)?'Körpergewicht':'Mit Gewicht'}${b?' · zuletzt '+fmtSet(e,b):''}</div></div><button class="btn secondary smallbtn" onclick="openExercise('${e.id}')">Bearbeiten</button></div>`}).join('')}).join(''):'<div class="empty">Lege deine erste Übung an.</div>';
+ document.getElementById('sessionList').innerHTML=data.sessions.slice().reverse().map(s=>`<div class="card"><div class="record"><strong>${fmtDate(s.date)}</strong><span class="muted small">${s.items.length} Übungen</span></div>${s.items.map(i=>`<div class="record"><span>${esc(exName(i.exerciseId))}</span><strong>${i.sets.map(x=>fmtSet(ex(i.exerciseId),x)).join(' · ')}</strong></div>`).join('')}</div>`).join('')||'<div class="empty">Noch keine Trainingseinheiten gespeichert.</div>';
+ const recent=data.sessions[data.sessions.length-1];
  document.getElementById('recentSession').innerHTML=recent?`<div class="card"><strong>${fmtDate(recent.date)}</strong><div class="muted small" style="margin-top:5px">${recent.items.map(i=>esc(exName(i.exerciseId))).join(' · ')}</div></div>`:'<div class="empty">Dein erstes Training wartet auf dich.</div>';
  const sel=document.getElementById('progressExercise'),old=sel.value;
  sel.innerHTML=data.exercises.map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('');
  if(data.exercises.some(e=>e.id===old))sel.value=old;
- renderProgress();
+ renderPlan();renderProgress();
 }
-function exName(id){return data.exercises.find(e=>e.id===id)?.name||'Gelöschte Übung'}
-function openModal(title,body){document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)closeModal()"><div class="modal"><div class="modal-top"><h2>${title}</h2><button class="btn ghost" onclick="closeModal()">✕</button></div>${body}</div></div>`}
+
+function renderPlan(){
+ const root=document.getElementById('planContent');if(!root)return;
+ const next=new Set(suggestion().map(s=>s.id));
+ root.innerHTML=allGroups().map(g=>{
+   const rows=groupInfo(g),n=Number(data.plan[g])||0;
+   return `<div class="card" style="margin-bottom:10px"><div class="slot-top"><div><h3>${esc(g)}</h3><div class="muted small">${rows.length} Übung${rows.length===1?'':'en'} angelegt</div></div><div class="stepper"><button onclick="setPlan('${esc(g)}',-1)" aria-label="weniger">−</button><strong>${n}</strong><button onclick="setPlan('${esc(g)}',1)" aria-label="mehr">＋</button></div></div>${rows.length?`<div style="margin-top:8px">${rows.map(r=>{const l=lastEntry(r.e.id);return `<div class="record"><span>${esc(r.e.name)}${prioPill(r.prio)}${next.has(r.e.id)?' <span class="pill">Nächstes Mal</span>':''}</span><span class="muted small">${l?fmtDate(l.session.date):'noch nie'}</span></div>`}).join('')}</div>`:`<p class="hint">Noch keine Übung für ${esc(g)}. <button class="btn ghost" style="padding:0;color:var(--accent2)" onclick="openExercise(null,'${esc(g)}')">＋ Übung anlegen</button></p>`}</div>`;
+ }).join('')+`<p class="hint"><strong>So funktioniert's:</strong> Pro Muskelgruppe schlägt die App die Übung vor, die am längsten nicht dran war. Tauschst du im Training eine Übung (z. B. weil ein Gerät besetzt ist), kommt die ausgelassene beim nächsten Mal wieder. „Prio“ heißt: Diese Übung hast du in der letzten Runde dieser Muskelgruppe nicht gemacht.</p>
+ <div class="section-head"><h2>Daten sichern</h2></div><div class="card"><p class="muted small">Deine Trainings liegen nur auf diesem Gerät. Exportiere sie ab und zu als Datei – z. B. vor einem Handywechsel.</p><div class="form-grid" style="margin-top:12px"><button class="btn secondary" onclick="exportData()">Exportieren</button><button class="btn secondary" onclick="document.getElementById('importFile').click()">Importieren</button></div></div>`;
+}
+function setPlan(g,d){const max=data.exercises.filter(e=>groupOf(e)===g).length;data.plan[g]=Math.max(0,Math.min(max,(Number(data.plan[g])||0)+d));if(d>0&&data.plan[g]===0)toast('Lege zuerst eine Übung für '+g+' an');save()}
+
+/* ---------- Modals ---------- */
+function openModal(title,body){document.getElementById('modalRoot').innerHTML=`<div class="modal-backdrop" onclick="if(event.target===this)tryClose()"><div class="modal"><div class="modal-top"><h2>${title}</h2><button class="btn ghost" onclick="tryClose()">✕</button></div>${body}</div></div>`}
 function closeModal(){document.getElementById('modalRoot').innerHTML=''}
-function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),1900)}
-function openExercise(id=null){
- let e=data.exercises.find(x=>x.id===id);
- openModal(e?'Übung bearbeiten':'Neue Übung',`<form onsubmit="saveExercise(event,'${id||''}')"><div class="field"><label>Name der Übung</label><input id="exName" required maxlength="45" placeholder="z. B. Schrägbankdrücken" value="${esc(e?.name||'')}"></div><div class="field"><label>Muskelgruppe (optional)</label><input id="exMuscle" maxlength="35" placeholder="z. B. Brust" value="${esc(e?.muscle||'')}"></div><button class="btn full" type="submit">Speichern</button>${e?`<button class="btn danger full" style="margin-top:9px" type="button" onclick="deleteExercise('${id}')">Übung löschen</button>`:''}</form>`);
+function tryClose(){if(mode==='live'&&!confirm('Training abbrechen? Eingetragene Sätze gehen verloren.'))return;resetWorkout();closeModal()}
+function toast(msg){let t=document.getElementById('toast');t.textContent=msg;t.classList.remove('hidden');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.add('hidden'),2100)}
+
+/* ---------- Übungen ---------- */
+function openExercise(id=null,presetGroup=''){
+ const e=ex(id),groups=allGroups();if(!groups.includes('Sonstiges'))groups.push('Sonstiges');
+ const cur=e?groupOf(e):(presetGroup||'Brust');
+ openModal(e?'Übung bearbeiten':'Neue Übung',`<form onsubmit="saveExercise(event,'${id||''}')"><div class="field"><label>Name der Übung</label><input id="exName" required maxlength="45" placeholder="z. B. Schrägbankdrücken" value="${esc(e?.name||'')}"></div><div class="form-grid"><div class="field"><label>Muskelgruppe</label><select id="exMuscle">${groups.map(g=>`<option ${g===cur?'selected':''}>${esc(g)}</option>`).join('')}</select></div><div class="field"><label>Art</label><select id="exType"><option value="weight" ${!isBW(e)?'selected':''}>Mit Gewicht</option><option value="bodyweight" ${isBW(e)?'selected':''}>Körpergewicht</option></select></div></div><p class="hint" style="margin-top:0">Bei Körpergewicht trägst du nur Wiederholungen ein – optional mit Zusatzgewicht (z. B. Gewichtsweste).</p><button class="btn full" type="submit">Speichern</button>${e?`<button class="btn danger full" style="margin-top:9px" type="button" onclick="deleteExercise('${id}')">Übung löschen</button>`:''}</form>`);
 }
-function editExercise(id){openExercise(id)}
-function saveExercise(ev,id){ev.preventDefault();let name=document.getElementById('exName').value.trim(),muscle=document.getElementById('exMuscle').value.trim();if(id){let e=data.exercises.find(x=>x.id===id);e.name=name;e.muscle=muscle}else data.exercises.push({id:'e'+Date.now(),name,muscle});closeModal();save();toast('Übung gespeichert')}
-function deleteExercise(id){if(!confirm('Übung wirklich löschen? Bereits gespeicherte Trainingsdaten bleiben in der Historie erhalten.'))return;data.exercises=data.exercises.filter(x=>x.id!==id);closeModal();save()}
+function saveExercise(ev,id){ev.preventDefault();const name=document.getElementById('exName').value.trim(),muscle=document.getElementById('exMuscle').value,type=document.getElementById('exType').value;if(!name)return;if(id){const e=ex(id);e.name=name;e.muscle=muscle;e.type=type}else data.exercises.push({id:'e'+Date.now(),name,muscle,type});closeModal();save();toast('Übung gespeichert')}
+function deleteExercise(id){if(!confirm('Übung wirklich löschen? Bereits gespeicherte Trainingsdaten bleiben in der Historie erhalten.'))return;data.exercises=data.exercises.filter(x=>x.id!==id);allGroups();Object.keys(data.plan).forEach(g=>{const max=data.exercises.filter(e=>groupOf(e)===g).length;if(data.plan[g]>max)data.plan[g]=max});closeModal();save()}
+
+/* ---------- Training: Vorschlag → Tauschen → Sätze ---------- */
+function resetWorkout(){activeWorkout=[];workoutInputs={};workoutDate=null;mode='draft'}
 function openWorkout(){
  if(!data.exercises.length){toast('Lege zuerst eine Übung an');showPage('train');return}
- activeWorkout=[];
- openModal('Training starten',`<p class="muted small">Wähle die Übungen für deine heutige Einheit aus.</p><div id="workoutChoices" class="exercise-list" style="margin:14px 0">${data.exercises.map(e=>{let l=lastEntry(e.id),b=l&&bestSet(l.item);return `<label class="exercise-row"><div><h3>${esc(e.name)}</h3><div class="sub">${b?'Zuletzt '+b.weight+' kg × '+b.reps:'Noch kein Training'}</div></div><input style="width:22px;accent-color:var(--accent)" type="checkbox" value="${e.id}" onchange="toggleWorkout(this)"></label>`}).join('')}</div><button class="btn full" onclick="beginWorkout()">Weiter zu den Sätzen</button>`);
+ resetWorkout();activeWorkout=suggestion().map(s=>s.id);renderDraft();
 }
-function toggleWorkout(el){if(el.checked){if(!activeWorkout.includes(el.value))activeWorkout.push(el.value)}else activeWorkout=activeWorkout.filter(x=>x!==el.value)}
-function beginWorkout(){if(!activeWorkout.length){toast('Bitte mindestens eine Übung wählen');return}renderWorkoutForm()}
+function back(){mode==='live'?renderWorkoutForm():renderDraft()}
+function capture(){
+ if(mode!=='live')return;
+ const d=document.getElementById('sessionDate');if(d)workoutDate=d.value;
+ activeWorkout.forEach(id=>{const box=document.getElementById('sets-'+id);if(box)workoutInputs[id]=[...box.querySelectorAll('.setline')].map(r=>{const i=r.querySelectorAll('input');return {w:i[0].value,r:i[1].value}})});
+}
+function lastInfo(e){const l=lastEntry(e.id),b=l&&bestSet(l.item);return b?'Zuletzt '+fmtSet(e,b)+' · '+fmtDate(l.session.date):'Noch nie gemacht'}
+function renderDraft(){
+ mode='draft';
+ const slots=activeWorkout.map((id,i)=>{const e=ex(id);return `<div class="slot"><div class="slot-top"><div><div class="group-label">${esc(groupOf(e))}${isBW(e)?' · Körpergewicht':''}</div><h3>${esc(e.name)}${prioPill(isPrio(id))}</h3><div class="muted small">${lastInfo(e)}</div></div><div class="row-actions"><button class="btn secondary smallbtn" onclick="openSwap(${i})">Tauschen</button><button class="btn ghost" onclick="removeWorkoutExercise('${id}')" aria-label="Entfernen">✕</button></div></div></div>`}).join('');
+ openModal('Heutiges Training',`<p class="muted small">Vorschlag aus deinem Plan. Keine Lust auf eine Übung oder Gerät besetzt? Einfach tauschen – die ausgelassene Übung kommt beim nächsten Mal wieder.</p><div class="exercise-list" style="margin:14px 0">${slots||'<div class="empty">Noch keine Übung ausgewählt.</div>'}</div><button class="btn secondary full" onclick="openAddAny()">＋ Weitere Übung</button><button class="btn full" style="margin-top:9px" onclick="startFromDraft()">Los geht’s</button>`);
+}
+function startFromDraft(){if(!activeWorkout.length){toast('Bitte mindestens eine Übung wählen');return}workoutInputs={};workoutDate=null;renderWorkoutForm()}
+function altBtn(e,prio,onclick){return `<button class="alt-btn" onclick="${onclick}"><span><strong>${esc(e.name)}</strong>${prioPill(prio)}<div class="muted small">${esc(groupOf(e))} · ${lastInfo(e)}</div></span><span class="muted">→</span></button>`}
+function openSwap(i){
+ capture();
+ const cur=ex(activeWorkout[i]),g=groupOf(cur);
+ const same=groupInfo(g).filter(r=>r.e.id!==cur.id&&!activeWorkout.includes(r.e.id));
+ const others=data.exercises.filter(e=>groupOf(e)!==g&&!activeWorkout.includes(e.id));
+ openModal('Übung tauschen',`<p class="muted small">Statt <strong>${esc(cur.name)}</strong> machen:</p>${same.length?`<div class="section-head"><h3>${esc(g)}</h3></div><div class="alt-list">${same.map(r=>altBtn(r.e,r.prio,`swapTo(${i},'${r.e.id}')`)).join('')}</div>`:`<p class="hint">Keine weitere Übung für ${esc(g)} angelegt.</p>`}${others.length?`<div class="section-head"><h3>Andere Übungen</h3></div><div class="alt-list">${others.map(e=>altBtn(e,isPrio(e.id),`swapTo(${i},'${e.id}')`)).join('')}</div>`:''}<button class="btn secondary full" style="margin-top:14px" onclick="back()">Zurück</button>`);
+}
+function swapTo(i,id){const old=activeWorkout[i];activeWorkout[i]=id;delete workoutInputs[old];back()}
+function openAddAny(){
+ capture();
+ const groups=allGroups().map(g=>{const rows=groupInfo(g).filter(r=>!activeWorkout.includes(r.e.id));return rows.length?`<div class="section-head"><h3>${esc(g)}</h3></div><div class="alt-list">${rows.map(r=>altBtn(r.e,r.prio,`addAny('${r.e.id}')`)).join('')}</div>`:''}).join('');
+ openModal('Übung hinzufügen',`${groups||'<div class="empty">Alle Übungen sind schon drin.</div>'}<button class="btn secondary full" style="margin-top:14px" onclick="back()">Zurück</button>`);
+}
+function addAny(id){activeWorkout.push(id);back()}
+function removeWorkoutExercise(id){capture();activeWorkout=activeWorkout.filter(x=>x!==id);delete workoutInputs[id];back()}
+function setRow(id,n,w,r){const bw=isBW(ex(id));return `<div class="setline"><span class="muted small">${n}</span><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="${bw?'0':'kg'}" value="${esc(w)}" aria-label="${bw?'Zusatzgewicht':'Gewicht'}"><input type="number" min="1" step="1" inputmode="numeric" placeholder="Wdh." value="${esc(r)}" aria-label="Wiederholungen"><button class="btn ghost" onclick="this.parentElement.remove();renumber('${id}')" aria-label="Satz entfernen">✕</button></div>`}
 function renderWorkoutForm(){
- let body=activeWorkout.map(id=>{let e=data.exercises.find(x=>x.id===id),l=lastEntry(id),b=l&&bestSet(l.item);return `<div class="exercise-detail"><div style="display:flex;justify-content:space-between;gap:8px"><div><h3>${esc(e.name)}</h3><div class="muted small">${b?'Letztes Mal: '+b.weight+' kg × '+b.reps:'Erste Dokumentation'}</div></div><button class="btn ghost" onclick="removeWorkoutExercise('${id}')">Entfernen</button></div><div class="setline"><span class="muted small">Satz</span><span class="muted small">Gewicht kg</span><span class="muted small">Wdh.</span><span></span></div><div id="sets-${id}">${[1,2,3].map((n)=>setRow(id,n,b)).join('')}</div><button class="btn secondary smallbtn" onclick="addSet('${id}')">＋ Satz hinzufügen</button></div>`}).join('');
- openModal('Dein Training',`<div class="field"><label>Trainingsdatum</label><input id="sessionDate" type="date" value="${today()}"></div>${body}<button class="btn full" onclick="saveWorkout()">Training speichern</button>`);
+ mode='live';
+ const body=activeWorkout.map((id,i)=>{
+   const e=ex(id),l=lastEntry(id),b=l&&bestSet(l.item),bw=isBW(e),saved=workoutInputs[id];
+   const pw=b?((bw&&!Number(b.weight))?'':b.weight):'',pr=b?b.reps:'';
+   const rows=saved?saved.map((s,n)=>setRow(id,n+1,s.w,s.r)):[1,2,3].map(n=>setRow(id,n,pw,pr));
+   return `<div class="exercise-detail"><div class="slot-top" style="align-items:flex-start"><div><div class="group-label">${esc(groupOf(e))}${bw?' · Körpergewicht':''}</div><h3>${esc(e.name)}</h3><div class="muted small">${b?'Letztes Mal: '+fmtSet(e,b):'Erste Dokumentation'}</div></div><div class="row-actions"><button class="btn secondary smallbtn" onclick="openSwap(${i})">Tauschen</button><button class="btn ghost" onclick="removeWorkoutExercise('${id}')" aria-label="Entfernen">✕</button></div></div><div class="setline"><span class="muted small">Satz</span><span class="muted small">${bw?'Zusatz kg':'Gewicht kg'}</span><span class="muted small">Wdh.</span><span></span></div><div id="sets-${id}">${rows.join('')}</div><button class="btn secondary smallbtn" onclick="addSet('${id}')">＋ Satz</button></div>`;
+ }).join('');
+ openModal('Dein Training',`<div class="field"><label>Trainingsdatum</label><input id="sessionDate" type="date" value="${workoutDate||today()}"></div>${body||'<div class="empty">Keine Übung ausgewählt.</div>'}<button class="btn secondary full" onclick="openAddAny()">＋ Übung hinzufügen</button><button class="btn full" style="margin-top:9px" onclick="saveWorkout()">Training speichern</button>`);
 }
-function setRow(id,n,b){return `<div class="setline"><span class="muted small">${n}</span><input type="number" min="0" step="0.5" inputmode="decimal" placeholder="kg" value="${b?.weight||''}" aria-label="Gewicht"><input type="number" min="1" step="1" inputmode="numeric" placeholder="Wdh." value="${b?.reps||''}" aria-label="Wiederholungen"><button class="btn ghost" onclick="this.parentElement.remove();renumber('${id}')" aria-label="Satz entfernen">✕</button></div>`}
-function addSet(id){let el=document.getElementById('sets-'+id),n=el.children.length+1;el.insertAdjacentHTML('beforeend',setRow(id,n,null))}
-function renumber(id){let el=document.getElementById('sets-'+id);[...el.children].forEach((r,i)=>r.querySelector('span').textContent=i+1)}
-function removeWorkoutExercise(id){activeWorkout=activeWorkout.filter(x=>x!==id);if(activeWorkout.length)renderWorkoutForm();else openWorkout()}
+function addSet(id){const el=document.getElementById('sets-'+id),rows=el.querySelectorAll('.setline'),last=rows[rows.length-1],i=last?last.querySelectorAll('input'):null;el.insertAdjacentHTML('beforeend',setRow(id,rows.length+1,i?i[0].value:'',i?i[1].value:''))}
+function renumber(id){const el=document.getElementById('sets-'+id);[...el.children].forEach((r,i)=>r.querySelector('span').textContent=i+1)}
 function saveWorkout(){
- let items=[];for(let id of activeWorkout){let rows=[...document.querySelectorAll('#sets-'+id+' .setline')],sets=rows.map(r=>({weight:r.querySelectorAll('input')[0].value,reps:r.querySelectorAll('input')[1].value})).filter(s=>s.weight!==''&&s.reps!=='').map(s=>({weight:Number(s.weight),reps:Number(s.reps)}));if(sets.length)items.push({exerciseId:id,sets})}
- if(!items.length){toast('Bitte mindestens einen Satz vollständig ausfüllen');return}
+ const items=[];
+ for(const id of activeWorkout){
+   const bw=isBW(ex(id));
+   const sets=[...document.querySelectorAll('#sets-'+id+' .setline')].map(r=>{const i=r.querySelectorAll('input');return {w:i[0].value,r:i[1].value}})
+     .filter(s=>s.r!==''&&(bw||s.w!=='')).map(s=>({weight:Number(s.w)||0,reps:Number(s.r)}));
+   if(sets.length)items.push({exerciseId:id,sets});
+ }
+ if(!items.length){toast('Bitte mindestens einen Satz ausfüllen');return}
  data.sessions.push({id:'s'+Date.now(),date:document.getElementById('sessionDate').value||today(),items});
- data.sessions.sort((a,b)=>a.date.localeCompare(b.date));closeModal();activeWorkout=[];save();showPage('home');toast('Training gespeichert 💪')
+ data.sessions.sort((a,b)=>a.date.localeCompare(b.date));
+ resetWorkout();closeModal();save();showPage('home');toast('Training gespeichert 💪');
 }
+
+/* ---------- Fortschritt ---------- */
 function renderProgress(){
- let sel=document.getElementById('progressExercise'),root=document.getElementById('progressContent');if(!sel||!root)return;
+ const sel=document.getElementById('progressExercise'),root=document.getElementById('progressContent');if(!sel||!root)return;
  if(!data.exercises.length){root.innerHTML='<div class="empty">Lege Übungen an, um deinen Fortschritt zu sehen.</div>';return}
- let id=sel.value||data.exercises[0].id,e=data.exercises.find(x=>x.id===id);if(!e)return;
- let points=[];data.sessions.forEach(s=>{let item=s.items.find(i=>i.exerciseId===id);if(item){let b=bestSet(item);if(b)points.push({date:s.date,weight:b.weight,reps:b.reps,volume:item.sets.reduce((sum,x)=>sum+x.weight*x.reps,0)})}});
+ const id=sel.value||data.exercises[0].id,e=ex(id);if(!e)return;
+ const points=[];data.sessions.forEach(s=>{const item=s.items.find(i=>i.exerciseId===id);if(item){const b=bestSet(item);if(b)points.push({date:s.date,w:Number(b.weight)||0,reps:Number(b.reps)})}});
  if(!points.length){root.innerHTML='<div class="empty">Für diese Übung gibt es noch keine Einträge.</div>';return}
- let max=Math.max(...points.map(p=>p.weight)),first=points[0].weight,change=max-first;
- root.innerHTML=`<div class="stats"><div class="stat"><div class="label">Höchstes Gewicht</div><div class="num">${max} <span class="small">kg</span></div></div><div class="stat"><div class="label">Veränderung zum ersten Eintrag</div><div class="num" style="color:${change>=0?'#5fd38d':'var(--danger)'}">${change>0?'+':''}${change} <span class="small">kg</span></div></div></div><div class="section-head"><h2>Gewichtsverlauf</h2><span class="muted small">Bestes Satzgewicht</span></div><div class="chart-wrap"><canvas id="progressChart"></canvas></div><div class="section-head"><h2>Verlauf</h2></div><div class="card">${points.slice().reverse().map(p=>`<div class="record"><span><strong>${fmtDate(p.date)}</strong><div class="muted small">${p.reps} Wiederholungen</div></span><strong>${p.weight} kg</strong></div>`).join('')}</div><p class="hint">Hinweis: Der Verlauf zeigt das höchste verwendete Gewicht pro Training. Für einen fairen Vergleich sind gleiche Übungsausführung und Wiederholungsbereiche hilfreich.</p>`;
- drawChart(points);
+ const useReps=isBW(e)&&points.every(p=>!p.w),val=p=>useReps?p.reps:p.w,unit=useReps?'Wdh.':'kg';
+ const max=Math.max(...points.map(val)),change=val(points[points.length-1])-val(points[0]);
+ root.innerHTML=`<div class="stats"><div class="stat"><div class="label">${useReps?'Max. Wiederholungen':(isBW(e)?'Max. Zusatzgewicht':'Höchstes Gewicht')}</div><div class="num">${max} <span class="small">${unit}</span></div></div><div class="stat"><div class="label">Veränderung zum ersten Eintrag</div><div class="num" style="color:${change>=0?'#5fd38d':'var(--danger)'}">${change>0?'+':''}${change} <span class="small">${unit}</span></div></div></div><div class="section-head"><h2>${useReps?'Wiederholungsverlauf':'Gewichtsverlauf'}</h2><span class="muted small">Bester Satz</span></div><div class="chart-wrap"><canvas id="progressChart"></canvas></div><div class="section-head"><h2>Verlauf</h2></div><div class="card">${points.slice().reverse().map(p=>`<div class="record"><span><strong>${fmtDate(p.date)}</strong></span><strong>${fmtSet(e,{weight:p.w,reps:p.reps})}</strong></div>`).join('')}</div><p class="hint">Der Verlauf zeigt den besten Satz pro Training${useReps?' (meiste Wiederholungen)':' (höchstes Gewicht)'}.</p>`;
+ drawChart(points.map(val),unit);
 }
-function drawChart(points){
- let c=document.getElementById('progressChart');if(!c)return;let ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
- let pad={l:30,r:12,t:12,b:25},min=Math.min(...points.map(p=>p.weight)),max=Math.max(...points.map(p=>p.weight));if(min===max){min=Math.max(0,min-2);max=max+2}
- let x=i=>pad.l+(w-pad.l-pad.r)*(points.length===1?.5:i/(points.length-1)),y=v=>h-pad.b-(v-min)/(max-min)*(h-pad.t-pad.b);
- ctx.strokeStyle='#303945';ctx.lineWidth=1;for(let i=0;i<3;i++){let yy=pad.t+i*(h-pad.t-pad.b)/2;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke()}
- ctx.fillStyle='#9ba6b5';ctx.font='10px system-ui';ctx.fillText(max+' kg',2,pad.t+4);ctx.fillText(min+' kg',2,h-pad.b);
- ctx.strokeStyle='#e5383b';ctx.lineWidth=2.5;ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(x(i),y(p.weight)):ctx.moveTo(x(i),y(p.weight)));ctx.stroke();
- points.forEach((p,i)=>{ctx.fillStyle='#e5383b';ctx.beginPath();ctx.arc(x(i),y(p.weight),4,0,Math.PI*2);ctx.fill();});
+function drawChart(vals,unit){
+ const c=document.getElementById('progressChart');if(!c)return;const ctx=c.getContext('2d'),dpr=window.devicePixelRatio||1,w=c.clientWidth,h=c.clientHeight;c.width=w*dpr;c.height=h*dpr;ctx.scale(dpr,dpr);
+ let pad={l:38,r:12,t:12,b:25},min=Math.min(...vals),max=Math.max(...vals);if(min===max){min=Math.max(0,min-2);max=max+2}
+ const x=i=>pad.l+(w-pad.l-pad.r)*(vals.length===1?.5:i/(vals.length-1)),y=v=>h-pad.b-(v-min)/(max-min)*(h-pad.t-pad.b);
+ ctx.strokeStyle='#303945';ctx.lineWidth=1;for(let i=0;i<3;i++){const yy=pad.t+i*(h-pad.t-pad.b)/2;ctx.beginPath();ctx.moveTo(pad.l,yy);ctx.lineTo(w-pad.r,yy);ctx.stroke()}
+ ctx.fillStyle='#9ba6b5';ctx.font='10px system-ui';ctx.fillText(max+' '+unit,2,pad.t+4);ctx.fillText(min+' '+unit,2,h-pad.b);
+ ctx.strokeStyle='#e5383b';ctx.lineWidth=2.5;ctx.beginPath();vals.forEach((v,i)=>i?ctx.lineTo(x(i),y(v)):ctx.moveTo(x(i),y(v)));ctx.stroke();
+ vals.forEach((v,i)=>{ctx.fillStyle='#e5383b';ctx.beginPath();ctx.arc(x(i),y(v),4,0,Math.PI*2);ctx.fill()});
 }
+
+/* ---------- Export / Import ---------- */
+function exportData(){
+ const blob=new Blob([JSON.stringify(data,null,1)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='liftlog-backup-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);toast('Backup erstellt');
+}
+function importData(input){
+ const f=input.files&&input.files[0];input.value='';if(!f)return;
+ const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.exercises)||!Array.isArray(d.sessions))throw 0;if(!confirm(`Backup mit ${d.sessions.length} Trainings laden? Die aktuellen Daten auf diesem Gerät werden ersetzt.`))return;data=migrate(d);save();toast('Backup geladen')}catch(e){toast('Diese Datei ist kein Liftlog-Backup')}};r.readAsText(f);
+}
+
 window.addEventListener('resize',()=>{if(document.getElementById('page-progress').classList.contains('active'))renderProgress()});
 renderAll();
 if('serviceWorker' in navigator && location.protocol.startsWith('http')){let hadSW=!!navigator.serviceWorker.controller,reloaded=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(hadSW&&!reloaded){reloaded=true;location.reload()}});window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>r.update()).catch(()=>{}))}
